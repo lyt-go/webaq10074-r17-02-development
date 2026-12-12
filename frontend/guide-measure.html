@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>现场说明实测回执</title>
+  <link rel="stylesheet" href="./release-pages.css">
+</head>
+<body>
+  <nav><a href="./desk.html">编辑台</a><a href="./release-audit.html">发布包验收</a><a href="./release-notice.html">读者页</a><a href="./guide-measure-check.html" target="_blank" rel="noopener">打开实测检查席</a></nav>
+  <main>
+    <h1>本站主要和备用说明实测回执</h1>
+    <section>
+      <h2>按本次正式简报发出实测检查单</h2>
+      <form id="gm-order-form">
+        <label>本次正式简报 <select id="gm-notice" required></select></label>
+        <label>实测站点 <input id="gm-site" maxlength="80" required></label>
+        <label>本次正式公开目录 <input id="gm-directory" type="file" webkitdirectory multiple></label>
+        <button id="gm-order-download" type="submit">下载实测检查单</button>
+      </form>
+      <output id="gm-order-status" role="status"></output>
+      <p>检查席实际下载主要与备用说明并核对清单哈希；主要说明整段不可读时，记录备用正文可读用时，上限 900 毫秒。</p>
+    </section>
+    <section>
+      <h2>回交实测回执</h2>
+      <label>检查席回执 <input id="gm-receipt-file" type="file" accept="application/json,.json"></label>
+      <output id="gm-receipt-status" role="status"></output>
+    </section>
+    <section>
+      <h2>实测回执视图</h2>
+      <label>正式简报 <select id="gm-view-notice"></select></label>
+      <div id="gm-rows"></div>
+    </section>
+  </main>
+  <script type="module" src="./guide-measure.js"></script>
+</body>
+</html>

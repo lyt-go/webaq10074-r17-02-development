@@ -5,6 +5,7 @@ import { createDelivery } from './handover-store.js';
 import { downloadJSON } from './json-download.js';
 import { readableNotices } from './notices.js';
 import { readRecords, readReceipts } from './release-evidence.js';
+import { assertGuideReleaseAllowed } from './guide-measure-store.js';
 
 const OFFICE = 'release-verify-desk:dispatch-planning';
 const STATION = 'release-verify-desk:dispatch-planning-acknowledgements';
@@ -150,6 +151,8 @@ finalize.addEventListener('click', async () => {
       if (record.sheet.sites.some(site => !Object.hasOwn(record.acknowledged, site))) {
         throw new Error('还有站点没有确认收到准备单。');
       }
+      // 回交结果与正式放行同时办理时，逐站核对主要/备用实测，每站只放行符合本次用途的一份正式件。
+      for (const site of record.sheet.sites) assertGuideReleaseAllowed(record.sheet.delivery, site);
       const dispatch = dispatchSheet(createDispatch(record.sheet.delivery, record.sheet.sites));
       savePreparation({ ...record, dispatch });
       return dispatch;

@@ -27,6 +27,8 @@ export default defineConfig({
         reader: 'release-notice.html',
         readerGuides: 'reader-guides.html',
         fieldGuidePacket: 'field-guide-packet.html',
+        guideMeasure: 'guide-measure.html',
+        guideMeasureCheck: 'guide-measure-check.html',
         resourcePlanning: 'reader-resource-planning.html',
         readerReadiness: 'release-readiness.html',
         readerService: 'release-service.html',

@@ -13,6 +13,7 @@ import {
   verifyPreparedConfirmation,
 } from './canary-dispatch-preparation.js';
 import { SITE_NOTICES, setSiteNotice, siteNotice } from './site-notice-store.js';
+import { assertGuideReleaseAllowed } from './guide-measure-store.js';
 
 const release = document.querySelector('#dispatch-release');
 const sites = document.querySelector('#dispatch-sites');
@@ -176,7 +177,12 @@ document.querySelector('#dispatch-create').addEventListener('submit', event => {
     if (!notice) throw new Error('请先选择一份已经发布的读者简报。');
     const targetSites = sites.value.split(/\r?\n/);
     requireCanaryStations(notice, targetSites);
-    const record = createDispatch(createDelivery(notice, notice.markup), targetSites);
+    const delivery = createDelivery(notice, notice.markup);
+    // 正式放行前逐站核对：主要说明没有可供放行的实测结果时，不能给站点发正式主要说明。
+    for (const site of targetSites.map(value => value.trim()).filter(Boolean)) {
+      assertGuideReleaseAllowed(delivery, site);
+    }
+    const record = createDispatch(delivery, targetSites);
     downloadJSON(dispatchSheet(record), `dispatch-${record.id}.json`);
     createStatus.textContent = `已发出交接单，包含 ${record.sites.length} 个站点。`;
     showProgress(record.id);
@@ -360,7 +366,9 @@ successor.addEventListener('click', () => {
     const notice = readableNotices().find(entry => entry.version === release.value);
     if (!notice) throw new Error('请先选择一份已经发布的读者简报。');
     requireCanaryStations(notice, [successorSite.value]);
-    const record = createSuccessor(summary.value, successorSite.value, createDelivery(notice, notice.markup));
+    const successorDelivery = createDelivery(notice, notice.markup);
+    assertGuideReleaseAllowed(successorDelivery, successorSite.value);
+    const record = createSuccessor(summary.value, successorSite.value, successorDelivery);
     downloadJSON(dispatchSheet(record), `dispatch-${record.id}.json`);
     createStatus.textContent = `已向 ${record.sites[0]} 发出下一班交接单。`;
     showProgress(record.id);

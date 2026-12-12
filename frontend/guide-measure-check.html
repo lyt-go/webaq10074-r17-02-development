@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>现场说明实测检查席</title>
+  <link rel="stylesheet" href="./release-pages.css">
+</head>
+<body>
+  <nav><a href="./guide-measure.html">返回实测回执视图</a><a href="./release-notice.html">读者简报</a></nav>
+  <main>
+    <h1>现场说明实测检查席</h1>
+    <section>
+      <h2>读取实测检查单</h2>
+      <label>实测检查单 <input id="measure-order-file" type="file" accept="application/json,.json"></label>
+      <p id="measure-order-detail"></p>
+    </section>
+    <section>
+      <h2>实际打开本站说明</h2>
+      <p>主要说明与备用说明同时实际下载并核对公开清单，主用说明迟到失败不会推迟备用读取。</p>
+      <button id="measure-run" type="button" disabled>开始实测</button>
+      <output id="measure-result" role="status"></output>
+      <button id="measure-download" type="button" disabled>下载实测回执</button>
+    </section>
+  </main>
+  <script type="module" src="./guide-measure-check.js"></script>
+</body>
+</html>

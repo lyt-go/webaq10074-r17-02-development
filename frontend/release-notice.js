@@ -2,7 +2,7 @@ import { renderBulletin } from './bulletin.js';
 import { readableNotices } from './notices.js';
 import { createDelivery, downloadDelivery } from './handover-store.js';
 import { CORRECTION_PREFIX, correctionPublication, readCorrection, submitCorrection } from './notice-corrections.js';
-import { ATTACHMENT_STORAGE, attachmentFor, openAttachment } from './reader-attachment.js';
+import { ATTACHMENT_STORAGE, attachmentFor, fetchAttachment } from './reader-attachment.js';
 import { createReaderArrival } from './reader-arrival.js';
 
 const version = document.querySelector('#reader-version');
@@ -160,22 +160,33 @@ attachmentOpen.addEventListener('click', async () => {
   attachmentOpen.disabled = true;
   attachmentDocument.hidden = true;
   attachmentResult.textContent = '正在打开现场说明。';
+  const startedAt = performance.now();
+  // 主要说明与备用说明同时发起：主要说明迟到失败不再拖慢备用说明的读取。
+  const primaryAttempt = fetchAttachment(record.primary, request.signal)
+    .then(item => ({ fromFallback: false, item }))
+    .catch(error => ({ error }));
+  const fallbackAttempt = fetchAttachment(record.fallback, request.signal)
+    .then(item => ({ fromFallback: true, item }))
+    .catch(error => ({ error }));
   try {
-    let item;
-    let fromFallback = false;
-    try {
-      item = await openAttachment(record.primary, request.signal);
-    } catch (error) {
-      if (request.signal.aborted) return;
-      item = await openAttachment(record.fallback, request.signal);
-      fromFallback = true;
-    }
+    const tagged = [primaryAttempt.then(outcome => ['primary', outcome]),
+      fallbackAttempt.then(outcome => ['fallback', outcome])];
+    const [which, first] = await Promise.race(tagged);
     if (attachmentRequest !== request) return;
-    selectedAttachment = item;
-    attachmentTitle.textContent = item.title;
-    attachmentText.textContent = item.text;
+    let outcome = first;
+    // 先结束的一方失败时，只等待另一方一次；两方都失败则报错，不重复竞速已落定结果。
+    if (!outcome.item) {
+      const second = which === 'primary' ? await fallbackAttempt : await primaryAttempt;
+      if (attachmentRequest !== request) return;
+      outcome = second;
+    }
+    if (!outcome.item) throw first.error || outcome.error || new Error('本次说明暂时不可用。');
+    selectedAttachment = outcome.item;
+    attachmentTitle.textContent = outcome.item.title;
+    attachmentText.textContent = outcome.item.text;
     attachmentDocument.hidden = false;
-    attachmentResult.textContent = fromFallback ? '已打开备用说明。' : '已打开主要说明。';
+    const elapsed = Math.round(performance.now() - startedAt);
+    attachmentResult.textContent = `${outcome.fromFallback ? '已打开备用说明' : '已打开主要说明'}（${elapsed} 毫秒）。`;
   } catch (error) {
     if (attachmentRequest === request) attachmentResult.textContent = error.message;
   } finally {
